@@ -9,8 +9,8 @@
 // 1. CACHE NAMES
 // =============================================
 
-const staticCacheName = 'account-app-static-v384';
-const dynamicCacheName = 'account-app-dynamic-v384';
+const staticCacheName = 'account-app-static-v385';
+const dynamicCacheName = 'account-app-dynamic-v385';
 
 // =============================================
 // 2. ASSETS TO CACHE (Static Files)

@@ -196,10 +196,53 @@
         }
     }
 
+    /* ✅ แถวปุ่มด้านบน: โหลดข้อมูล + ออกจากระบบ (พอดีหน้าจอมือถือ ไม่ล้นขอบ) */
+    .top-action-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        padding: 0 2px;
+        margin: 10px 0;
+        box-sizing: border-box;
+    }
+    .top-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex: 1 1 135px;
+        max-width: 200px;
+        min-height: 40px;
+        height: auto;
+        padding: 8px 10px !important;
+        margin-top: 0 !important;
+        font-size: clamp(0.78rem, 3.4vw, 0.92rem) !important;
+        font-weight: bold;
+        color: #ffffff;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+        line-height: 1.25;
+        box-sizing: border-box;
+        touch-action: manipulation;
+    }
+    .load-data-btn {
+        background-color: #4a90e2 !important;
+        border: 2.5px solid #546de5 !important;
+    }
+    .load-data-btn:hover {
+        background-color: #3a7ed9 !important;
+    }
+
     /* ✅ ปุ่มออกจากระบบ */
     .logout-btn {
         background-color: #dc3545 !important;
-        border: 3px solid #ffffff !important;
+        border: 2.5px solid #ffffff !important;
     }
     .logout-btn:hover {
         background-color: #c82333 !important;
@@ -325,89 +368,30 @@
               <span id="current-user-display" style="font-weight: bold; margin-left: 5px;">-</span>
           </div>
           
-          <div style="display: flex; justify-content: center; align-items: center; margin: 10px 0;">
-            <div style="display: flex; justify-content: center; align-items: center; flex-direction: row; gap: 10px; padding: 0 5px; width: 100%;">
-              
-              <button 
-                type="button" 
-                onclick="document.getElementById('restoreFile').click()" 
-                style="
-                  background-color: #4a90e2;
-                  color: white;
-                  font-weight: bold;
-                  padding: 8px 15px;
-                  height: 40px;
-                  font-size: 0.9rem;
-                  border: 3px solid #546de5;
-                  border-radius: 50px;
-                  cursor: pointer;
-                  transition: all 0.3s ease;
-                  white-space: nowrap;
-                  width: auto;
-                  min-width: 110px;
-                  margin-top: 0;
-                  touch-action: manipulation;
-                "
-                onmouseover="this.style.backgroundColor='#3a7ed9'"
-                onmouseout="this.style.backgroundColor='#4a90e2'">
-                📂 โหลดข้อมูล
-              </button>
+          <div class="top-action-row">
+            <button
+              type="button"
+              id="btnLoadData"
+              onclick="document.getElementById('restoreFile').click()"
+              class="top-action-btn load-data-btn">
+              📂 โหลดข้อมูล
+            </button>
 
-              <button 
-                id="btnLogout" 
-                onclick="emailLogout()" 
-                class="logout-btn"
-                style="
-                  color: white;
-                  font-weight: bold;
-                  padding: 8px 15px;
-                  height: 40px;
-                  font-size: 0.9rem;
-                  border-radius: 50px;
-                  cursor: pointer;
-                  transition: all 0.3s ease;
-                  white-space: nowrap;
-                  width: auto;
-                  min-width: 110px;
-                  margin-top: 0;
-                  touch-action: manipulation;
-                  display: none;
-                ">
-                🚪 ออกจากระบบ
-              </button>
+            <button
+              type="button"
+              id="btnLogout"
+              onclick="emailLogout()"
+              class="top-action-btn logout-btn"
+              style="display: none;">
+              🚪 ออกจากระบบ
+            </button>
 
-              <button
-                type="button"
-                id="btnFooterSettings"
-                class="btn-footer-settings-admin"
-                onclick="openFooterSettingsModal()"
-                style="
-                  background: linear-gradient(135deg, #1e40af, #3b82f6);
-                  color: white;
-                  font-weight: bold;
-                  padding: 8px 14px;
-                  height: 40px;
-                  font-size: 0.88rem;
-                  border: 2px solid #93c5fd;
-                  border-radius: 50px;
-                  cursor: pointer;
-                  transition: all 0.3s ease;
-                  white-space: nowrap;
-                  width: auto;
-                  margin-top: 0;
-                  touch-action: manipulation;
-                  display: none;
-                ">
-                🦶 ตั้งค่า Footer
-              </button>
-
-              <input 
-                type="file" 
-                id="restoreFile" 
-                accept=".json,application/json,text/plain,application/octet-stream" 
-                style="display: none;" 
-                onchange="restoreData(this.files[0])">
-            </div>
+            <input
+              type="file"
+              id="restoreFile"
+              accept=".json,application/json,text/plain,application/octet-stream"
+              style="display: none;"
+              onchange="restoreData(this.files[0])">
           </div>
 
           <div class="section-header main-section-header header-add-data" onclick="toggleMainSection('add-activity-section')">
@@ -511,10 +495,35 @@
           </div>
 
           <div class="section-header main-section-header header-actions" onclick="toggleMainSection('manage-activities-section')">
-            <span>⚙️ จัดการกิจกรรม</span>
+            <span>⚙️ ตั้งค่าจัดการกิจกรรม</span>
             <span class="menu-icon">▼</span>
           </div>
           <div id="manage-activities-section" class="section-content main-section-content">
+            <!-- ตั้งค่า Footer (เฉพาะแอดมิน) -->
+            <div id="footer-settings-admin-card" class="btn-footer-settings-admin" data-admin-display="block" style="display: none; margin: 10px 0 14px; padding: 12px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; border-radius: 10px; box-sizing: border-box;">
+              <div style="font-weight: bold; color: #1e3a8a; margin-bottom: 6px; font-size: 0.96rem;">🦶 ตั้งค่า Footer ท้ายหน้าเว็บ (เฉพาะแอดมิน)</div>
+              <div style="font-size: 0.84rem; color: #1e40af; margin-bottom: 10px; line-height: 1.4;">ปรับแต่งข้อความ ชื่อร้าน สีพื้นหลัง สีตัวอักษร รูปทรง และแสดง/ซ่อน Footer</div>
+              <button
+                type="button"
+                id="btnFooterSettings"
+                onclick="openFooterSettingsModal()"
+                style="
+                  width: 100%;
+                  background: linear-gradient(135deg, #1e40af, #3b82f6);
+                  color: white;
+                  font-weight: bold;
+                  padding: 10px 16px;
+                  font-size: 0.95rem;
+                  border: 2px solid #93c5fd;
+                  border-radius: 10px;
+                  cursor: pointer;
+                  margin-top: 0;
+                  box-sizing: border-box;
+                  touch-action: manipulation;
+                ">
+                🦶 ตั้งค่า Footer
+              </button>
+            </div>
             <div class="form-section no-border">
               <form id="manage-activities-form">
                 <div style="text-align: center; margin: 2px 0;">
@@ -618,7 +627,6 @@
                       <div id="admin-roles-list" style="font-size:0.85em; color:#444; margin-bottom:8px;">กำลังโหลด...</div>
                       <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
                         <button type="button" onclick="refreshAdminList()" style="border-radius:30px; background-color:#6c5ce7; color:#fff; padding:8px 14px; border:none; cursor:pointer;">🔄 โหลดรายชื่อใหม่</button>
-                        <button type="button" class="btn-footer-settings-admin" onclick="openFooterSettingsModal()" style="display:none; border-radius:30px; background:linear-gradient(135deg,#1e40af,#3b82f6); color:#fff; padding:8px 14px; border:none; cursor:pointer;">🦶 ตั้งค่า Footer (เฉพาะแอดมิน)</button>
                       </div>
                     </div>
 
@@ -1361,7 +1369,7 @@
               loginOverlay.style.display = 'none';
             }
 
-            if (btnLogout) btnLogout.style.display = 'inline-block';
+            if (btnLogout) btnLogout.style.display = 'inline-flex';
             console.log("User signed in:", user.email);
 
             if (userStatusBar && userDisplaySpan) {

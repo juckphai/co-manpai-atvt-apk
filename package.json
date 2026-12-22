@@ -1,6 +1,6 @@
 {
   "name": "co-manpai-atvt-apk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Capacitor Android APK wrapper for บันทึกกิจกรรมประจำวัน (co-manpai-atvt)",
   "scripts": {

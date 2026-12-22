@@ -1253,7 +1253,8 @@ function applyAdminUI() {
     if (resetCard) resetCard.style.display = isAdmin ? 'block' : 'none';
 
     document.querySelectorAll('.btn-footer-settings-admin').forEach(btn => {
-        btn.style.display = isAdmin ? 'inline-block' : 'none';
+        const showDisplay = (typeof btn.getAttribute === 'function' && btn.getAttribute('data-admin-display')) || 'inline-block';
+        btn.style.display = isAdmin ? showDisplay : 'none';
     });
 
     // แถบบอกสถานะสิทธิ์: ให้รู้ทันทีว่าตอนนี้ล็อกอินเป็นใคร และตั้งแอดมินได้หรือไม่
@@ -1640,7 +1641,7 @@ async function executeBackupToTelegram() {
 // 12.5.11 ปุ่มในหน้าต่างสรุป: จับภาพสรุปที่กำลังแสดงอยู่ แล้วส่งเข้า Telegram ทันที
 async function sendSummaryImageToTelegram() {
     if (!reportTelegramConfig.tokenSet || !reportTelegramConfig.chatId) {
-        showToast('❌ กรุณาตั้งค่า Bot Token และ Chat ID สำหรับส่งสรุปก่อน (ในเมนู ⚙️ จัดการกิจกรรม หรือ 📊 สรุปกิจกรรม)', 'error');
+        showToast('❌ กรุณาตั้งค่า Bot Token และ Chat ID สำหรับส่งสรุปก่อน (ในเมนู ⚙️ ตั้งค่าจัดการกิจกรรม หรือ 📊 สรุปกิจกรรม)', 'error');
         return;
     }
 
