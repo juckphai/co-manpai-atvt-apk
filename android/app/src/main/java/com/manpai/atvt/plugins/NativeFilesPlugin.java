@@ -173,6 +173,7 @@ public class NativeFilesPlugin extends Plugin {
         ret.put("uri", cacheContentUri.toString());
         ret.put("mediaUri", mediaUriStr.isEmpty() ? cacheContentUri.toString() : mediaUriStr);
         ret.put("publicPath", publicPath);
+        ret.put("size", bytes.length);
         return ret;
     }
 

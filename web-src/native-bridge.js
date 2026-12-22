@@ -380,10 +380,17 @@ function ensurePdfActionModal() {
     return res;
   }
 
+  const formatPdfSize = (bytes) => {
+    const n = Number(bytes || 0);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    if (n >= 1024 * 1024) return ` • ${(n / (1024 * 1024)).toFixed(2)} MB`;
+    return ` • ${Math.max(1, Math.round(n / 1024))} KB`;
+  };
+
   modal.querySelector('#btnNativePdfDownload').addEventListener('click', async () => {
     try {
       const res = await ensureGeneratedPdf(true);
-      const msg = `✅ ดาวน์โหลด PDF สำเร็จ (${res.pageCount || 1} หน้า): ${res.publicPath || res.fileName}`;
+      const msg = `✅ ดาวน์โหลด PDF สำเร็จ (${res.pageCount || 1} หน้า${formatPdfSize(res.size)}): ${res.publicPath || res.fileName}`;
       setStatus(msg);
       toastMsg(msg, 'success');
     } catch (e) {
@@ -395,7 +402,7 @@ function ensurePdfActionModal() {
   modal.querySelector('#btnNativePdfView').addEventListener('click', async () => {
     try {
       const res = await ensureGeneratedPdf(true);
-      setStatus(`📄 กำลังเปิดดูไฟล์ (${res.pageCount || 1} หน้า)...`);
+      setStatus(`📄 กำลังเปิดดูไฟล์ (${res.pageCount || 1} หน้า${formatPdfSize(res.size)})...`);
       await NativeFilesPlugin.openFile({
         uri: res.uri,
         fileName: res.fileName,
@@ -410,7 +417,7 @@ function ensurePdfActionModal() {
   modal.querySelector('#btnNativePdfShare').addEventListener('click', async () => {
     try {
       const res = await ensureGeneratedPdf(false);
-      setStatus(`📤 เปิดหน้าต่างแชร์ PDF (${res.pageCount || 1} หน้า)...`);
+      setStatus(`📤 เปิดหน้าต่างแชร์ PDF (${res.pageCount || 1} หน้า${formatPdfSize(res.size)})...`);
       await NativeFilesPlugin.shareFile({
         uri: res.uri,
         fileName: res.fileName,
