@@ -1,0 +1,42 @@
+export { initializeApp } from 'firebase/app';
+export {
+  getAuth,
+  initializeAuth,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  createUserWithEmailAndPassword,
+  updateEmail,
+  updatePassword,
+  deleteUser
+} from 'firebase/auth';
+export {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  enableMultiTabIndexedDbPersistence,
+  collection,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  orderBy,
+  where,
+  getDocs,
+  getDoc,
+  runTransaction,
+  writeBatch,
+  setDoc,
+  serverTimestamp,
+  deleteField,
+  limit
+} from 'firebase/firestore';

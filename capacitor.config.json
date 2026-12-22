@@ -1,0 +1,14 @@
+{
+  "appId": "com.manpai.atvt",
+  "appName": "บันทึกกิจกรรมประจำวัน",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "backgroundColor": "#1a4a1a",
+      "style": "DARK"
+    }
+  }
+}

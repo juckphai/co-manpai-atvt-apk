@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>บันทึกกิจกรรมประจำวัน</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4a90e2"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="บันทึกกิจกรรมประจำวัน">
+  <link rel="apple-touch-icon" href="./192.png">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="auth-session.js?v=20261222b"></script>
+
+  <link rel="stylesheet" href="style.css?v=20261222b">
+  
+  <style>
+    /* ================================================================ */
+    /* ✅ LOGIN OVERLAY - ดีไซน์สวยงามแบบ Gradient สีเขียว             */
+    /* ================================================================ */
+    #login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 30% 10%, #2d7a2d, #1a4a1a, #0d2a0d);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    #login-overlay .login-box {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: clamp(30px, 6vw, 50px) clamp(25px, 5vw, 45px);
+        border-radius: clamp(32px, 6vw, 48px);
+        box-shadow: 0 30px 55px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+        width: 90%;
+        max-width: 420px;
+        text-align: center;
+        animation: slideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    #login-overlay .login-icon {
+        font-size: clamp(2.2rem, 8vw, 3.2rem);
+        background: linear-gradient(145deg, #e8f5e9, #c8e6c9);
+        width: clamp(70px, 20vw, 90px);
+        height: clamp(70px, 20vw, 90px);
+        line-height: clamp(70px, 20vw, 90px);
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        box-shadow: 0 12px 28px rgba(76, 175, 80, 0.3);
+    }
+
+    #login-overlay h2 {
+        font-size: clamp(1.8rem, 6vw, 2.4rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #1a4a1a, #2d7a2d);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    #login-overlay .login-input-group {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    #login-overlay .login-input-group input {
+        width: 100%;
+        padding: clamp(10px, 2.5vw, 14px) clamp(14px, 3.5vw, 20px) clamp(10px, 2.5vw, 14px) 45px;
+        border: 2px solid #a5d6a7;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.3vw, 1rem);
+        font-weight: 500;
+        transition: all 0.3s ease;
+        background: #f1f8e9;
+        box-sizing: border-box;
+        color: #1a3a2a;
+        outline: none;
+    }
+
+    #login-overlay .login-input-group input:focus {
+        border-color: #2d7a2d;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(45, 122, 45, 0.1);
+    }
+
+    #login-overlay .login-input-group .input-icon {
+        position: absolute;
+        left: clamp(12px, 3vw, 15px);
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: clamp(0.9rem, 3vw, 1.2rem);
+        pointer-events: none;
+    }
+
+    #login-overlay .login-input-group .toggle-password {
+        position: absolute;
+        right: clamp(10px, 2.5vw, 15px);
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: clamp(0.8rem, 2.8vw, 1.1rem);
+        opacity: 0.6;
+        transition: 0.2s;
+        user-select: none;
+    }
+
+    #login-overlay .login-input-group .toggle-password:hover {
+        opacity: 1;
+    }
+
+    #login-overlay .login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        font-size: clamp(0.75rem, 2vw, 0.85rem);
+    }
+
+    #login-overlay .login-options label {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #0d2b1a;
+        font-weight: 600;
+    }
+
+    #login-overlay .login-options input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #2d7a2d;
+        cursor: pointer;
+    }
+
+    #login-overlay .login-btn {
+        width: 100%;
+        padding: clamp(12px, 3vw, 16px);
+        background: linear-gradient(95deg, #2d7a2d, #1a5a1a);
+        color: white;
+        border: none;
+        border-radius: 60px;
+        font-size: clamp(0.9rem, 2.5vw, 1rem);
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(45, 122, 45, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    #login-overlay .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(45, 122, 45, 0.4);
+    }
+
+    #login-overlay .login-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    #login-overlay .login-error {
+        color: #d32f2f;
+        font-size: clamp(0.75rem, 2vw, 0.85rem);
+        margin-top: 12px;
+        font-weight: 600;
+        min-height: 24px;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* ✅ ปุ่มออกจากระบบ */
+    .logout-btn {
+        background-color: #dc3545 !important;
+        border: 3px solid #ffffff !important;
+    }
+    .logout-btn:hover {
+        background-color: #c82333 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- ⏳ AUTH BOOT SCREEN (กัน Login Flash ระหว่างตรวจสอบการล็อกอิน) -->
+  <!-- ============================================================ -->
+  <div id="auth-boot-screen">
+    <div class="auth-boot-spinner"></div>
+    <div style="font-size: 1.05rem; font-weight: 700;">⏳ กำลังตรวจสอบบัญชีผู้ใช้...</div>
+    <div style="font-size: 0.82rem; opacity: 0.82; margin-top: 6px;">ระบบกำลังโหลดสถานะการเข้าสู่ระบบอัตโนมัติ</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ✅ LOGIN OVERLAY - ดีไซน์สวยงามแบบ Gradient สีเขียว             -->
+  <!-- ============================================================ -->
+  <div id="login-overlay" class="hidden">
+    <div class="login-box">
+      <!-- ไอคอนด้านบน -->
+      <div class="login-icon">
+        🔐
+      </div>
+
+      <h2>เข้าสู่ระบบ</h2>
+
+      <!-- ช่องอีเมล -->
+      <div class="login-input-group">
+        <input type="email" id="loginEmail" placeholder="อีเมลของคุณ">
+        <span class="input-icon">📧</span>
+      </div>
+
+      <!-- ช่องรหัสผ่าน -->
+      <div class="login-input-group">
+        <input type="password" id="loginPassword" placeholder="รหัสผ่าน">
+        <span class="input-icon">🔑</span>
+        <span class="toggle-password" onclick="toggleLoginPassword()">👁️</span>
+      </div>
+
+      <!-- ตัวเลือกจดจำ -->
+      <div class="login-options">
+        <label>
+          <input type="checkbox" id="rememberMe" checked>
+          จดจำฉันไว้
+        </label>
+      </div>
+
+      <!-- ปุ่มเข้าสู่ระบบ -->
+      <button class="login-btn" onclick="emailLogin()">
+        🚀 เข้าสู่ระบบ
+      </button>
+
+      <!-- ข้อความแสดงข้อผิดพลาด -->
+      <p class="login-error" id="loginError"></p>
+    </div>
+    <p style="margin-top: 15px; color: rgba(255,255,255,0.6); font-size: 0.8rem; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">ระบบบันทึกกิจกรรมประจำวัน (Offline Support)</p>
+  </div>
+  <script>
+    (function() {
+      try {
+        var nativeCap = !!(window.__IS_NATIVE_APK__ || (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
+        if (nativeCap) document.documentElement.classList.add('is-native-apk');
+        if (window.AuthSession) {
+          var remembered = window.AuthSession.isRememberEnabled();
+          var hasTab = !window.AuthSession.isColdLaunch();
+          var hasFb = false;
+          try {
+            for (var i = 0; i < localStorage.length; i++) {
+              var k = localStorage.key(i);
+              if (k && k.indexOf('firebase:authUser:') === 0 && k.indexOf(':[DEFAULT]') !== -1) { hasFb = true; break; }
+            }
+          } catch (_) {}
+          if (remembered || hasTab || hasFb || nativeCap) {
+            window.AuthSession.showBootScreen();
+          } else {
+            window.AuthSession.showLoginOverlay();
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- ============================================================ -->
+  <!-- MAIN APP (ส่วนอื่นๆ ยังคงเดิมทุกประการ)                       -->
+  <!-- ============================================================ -->
+  <div class="container" style="padding:0; border:none; background:none;">
+    
+    <div id="install-guide" class="install-prompt">
+      <span class="close-prompt" onclick="hideInstallPromptPermanently()">&times;</span>
+      <h4>📱 ติดตั้งแอปนี้ลงในเครื่องของคุณ!</h4>
+      <ul>
+        <li><b>📱 สำหรับ Android:</b> เบราว์เซอร์ Chrome จะมีปุ่ม "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก" แสดงขึ้นมาให้กด</li>
+        <li><b>📱 สำหรับ iPhone (iOS):</b> เปิดใน Safari แล้วกดที่ปุ่ม "แชร์" (Share) จากนั้นเลือก "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</li>
+      </ul>
+      <div style="text-align: center; margin-top: 2px;">
+        <button onclick="hideInstallPromptPermanently()" style="background-color: #6c757d; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer;">
+          ❌ ไม่แสดงข้อความนี้อีก
+        </button>
+      </div>
+    </div>
+    <script>
+      (function() {
+        try {
+          var ig = document.getElementById('install-guide');
+          var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+          var nativeCap = !!(window.__IS_NATIVE_APK__ || (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
+          if (ig && (nativeCap || standalone || localStorage.getItem('hideInstallPrompt') === 'true' || localStorage.getItem('pwa_installed') === 'true')) {
+            ig.style.display = 'none';
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <div style="text-align: center; margin-top: 2px;">
+      <div class="container">
+        <div style="width: 100%; max-width: 900px; margin: 10px auto;">
+       
+          <div id="user-status-bar" style="display:none; background-color: #e3f2fd; color: #0d47a1; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 15px; border: 1px solid #90caf9; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+              <span style="font-weight: normal;">👤 ผู้ใช้งานปัจจุบัน:</span> 
+              <span id="current-user-display" style="font-weight: bold; margin-left: 5px;">-</span>
+          </div>
+          
+          <div style="display: flex; justify-content: center; align-items: center; margin: 10px 0;">
+            <div style="display: flex; justify-content: center; align-items: center; flex-direction: row; gap: 10px; padding: 0 5px; width: 100%;">
+              
+              <button 
+                type="button" 
+                onclick="document.getElementById('restoreFile').click()" 
+                style="
+                  background-color: #4a90e2;
+                  color: white;
+                  font-weight: bold;
+                  padding: 8px 15px;
+                  height: 40px;
+                  font-size: 0.9rem;
+                  border: 3px solid #546de5;
+                  border-radius: 50px;
+                  cursor: pointer;
+                  transition: all 0.3s ease;
+                  white-space: nowrap;
+                  width: auto;
+                  min-width: 110px;
+                  margin-top: 0;
+                  touch-action: manipulation;
+                "
+                onmouseover="this.style.backgroundColor='#3a7ed9'"
+                onmouseout="this.style.backgroundColor='#4a90e2'">
+                📂 โหลดข้อมูล
+              </button>
+
+              <button 
+                id="btnLogout" 
+                onclick="emailLogout()" 
+                class="logout-btn"
+                style="
+                  color: white;
+                  font-weight: bold;
+                  padding: 8px 15px;
+                  height: 40px;
+                  font-size: 0.9rem;
+                  border-radius: 50px;
+                  cursor: pointer;
+                  transition: all 0.3s ease;
+                  white-space: nowrap;
+                  width: auto;
+                  min-width: 110px;
+                  margin-top: 0;
+                  touch-action: manipulation;
+                  display: none;
+                ">
+                🚪 ออกจากระบบ
+              </button>
+
+              <button
+                type="button"
+                id="btnFooterSettings"
+                class="btn-footer-settings-admin"
+                onclick="openFooterSettingsModal()"
+                style="
+                  background: linear-gradient(135deg, #1e40af, #3b82f6);
+                  color: white;
+                  font-weight: bold;
+                  padding: 8px 14px;
+                  height: 40px;
+                  font-size: 0.88rem;
+                  border: 2px solid #93c5fd;
+                  border-radius: 50px;
+                  cursor: pointer;
+                  transition: all 0.3s ease;
+                  white-space: nowrap;
+                  width: auto;
+                  margin-top: 0;
+                  touch-action: manipulation;
+                  display: none;
+                ">
+                🦶 ตั้งค่า Footer
+              </button>
+
+              <input 
+                type="file" 
+                id="restoreFile" 
+                accept=".json,application/json,text/plain,application/octet-stream" 
+                style="display: none;" 
+                onchange="restoreData(this.files[0])">
+            </div>
+          </div>
+
+          <div class="section-header main-section-header header-add-data" onclick="toggleMainSection('add-activity-section')">
+            <span>➕ เพิ่มกิจกรรม</span>
+            <span class="menu-icon">▼</span>
+          </div>
+          <div id="add-activity-section" class="section-content main-section-content">
+            <div class="form-section no-border">
+              <form id="activity-form">
+                
+                <div class="management-row compact-layout">
+                  <div class="management-container full-width">
+                    <div class="select-wrapper" style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                      <button type="button" class="manage-btn-inline" id="togglePersonControls" title="จัดการผู้บอก" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">⚙️</button>
+                      <select id="personSelect" required style="flex: 1; font-size: 14px; padding: 6px 10px; border-radius: 6px; height: 34px; background-color: #fff;">
+                        <option value="">👤 เลือกผู้ทำกิจกรรม</option>
+                      </select>
+                    </div>
+                    <div class="management-actions" id="personActions" style="display: none;">
+                      <button type="button" id="addPersonBtn" class="add-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">➕ เพิ่ม</button>
+                      <button type="button" id="editPersonBtn" class="edit-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">✏️ แก้ไข</button>
+                      <button type="button" id="deletePersonBtn" class="delete-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">🗑️ ลบ</button>
+                      <button type="button" id="resetPersonBtn" class="reset-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">🔄 คืนค่า</button>
+                    </div>
+                  </div>
+
+                  <div class="management-container full-width">
+                    <div class="select-wrapper" style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                      <button type="button" class="manage-btn-inline" id="toggleActivityTypeControls" title="จัดการหัวข้อ" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">⚙️</button>
+                      <select id="activityTypeSelect" required style="flex: 1; font-size: 14px; padding: 6px 10px; border-radius: 6px; height: 34px; background-color: #fff;">
+                        <option value="">📊 เลือกประเภทกิจกรรม</option>
+                      </select>
+                    </div>
+                    <div class="management-actions" id="activityTypeActions" style="display: none;">
+                      <button type="button" id="addActivityTypeBtn" class="add-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">➕ เพิ่ม</button>
+                      <button type="button" id="editActivityTypeBtn" class="edit-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">✏️ แก้ไข</button>
+                      <button type="button" id="deleteActivityTypeBtn" class="delete-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">🗑️ ลบ</button>
+                      <button type="button" id="resetActivityTypeBtn" class="reset-btn" style="font-size: clamp(0.5rem, 2.5vw, 1rem);">🔄 คืนค่า</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="date-wrapper" style="display: flex; justify-content: center; align-items: center; margin-bottom: 2px; width: 100%;">
+                  <label for="activity-date" style="margin-right: 4px; font-size: clamp(0.8rem, 2.5vw, 1rem); white-space: nowrap;">📅 เลือกวันที่ : </label>
+                  <input type="date" id="activity-date" style="font-size: clamp(0.8rem, 2.5vw, 1rem); padding: 4px; max-width: 250px; width: 60%; background-color: #fff;">
+                </div>
+
+                <div class="time-inputs-section">
+                  <div class="time-input-group duration-block" style="width: 100%; max-width: 400px; margin: 0 auto;">
+                    <div class="date-wrapper duration-wrapper" style="display: flex; justify-content: center; align-items: center; width: 100%; margin-bottom: 2px;">
+                      <label class="display-date" style="font-size: clamp(0.8rem, 2.5vw, 1rem); white-space: nowrap; font-weight: normal; color: #000; margin: 0 auto; text-align: center;">⏱️ ระยะเวลา :</label>
+                    </div>
+                    <div class="duration-inputs-container" style="display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; margin-top: 5px;"> 
+                      <div class="duration-input-group" style="flex: 0 0 auto;">
+                        <input type="number" id="duration-hours" min="0" max="23" value="1" placeholder="ชม." required style="width: 70px; padding: 6px; text-align: center; font-size: clamp(0.8rem, 2.5vw, 1rem); border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; background-color: #fff;">
+                        <span class="duration-label" style="font-size: 0.8rem; margin-top: 4px;">🕐 ชั่วโมง</span>
+                      </div>
+                      <div class="duration-input-group" style="flex: 0 0 auto;">
+                        <input type="number" id="duration-minutes" min="0" max="59" value="0" placeholder="น." required style="width: 70px; padding: 6px; text-align: center; font-size: clamp(0.8rem, 2.5vw, 1rem); border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; background-color: #fff;">
+                        <span class="duration-label" style="font-size: 0.8rem; margin-top: 4px;">⏰ นาที</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="time-row" style="display: flex; justify-content: center; gap: 4px; margin-top: 2px;">
+                    <div class="time-input-group">
+                      <div class="date-wrapper">
+                        <input type="time" id="start-time" readonly style="background-color: #f0f0f0;">
+                        <label for="start-time" class="time-label-bottom" style="margin-top: 2px;">⏰ เวลาเริ่มต้น</label>
+                      </div>
+                    </div>
+                    <div class="time-input-group">
+                      <div class="date-wrapper">
+                        <input type="time" id="end-time" required style="background-color: #fff;">
+                        <label for="end-time" class="time-label-bottom" style="margin-top: 2px;">⏰ เวลาสิ้นสุด</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 2px;">
+                  <label for="activity-details" style="text-align: center; width: 100%; margin-bottom: 2px;">📄 รายละเอียดกิจกรรม (ไม่บังคับ):</label>
+                  <button type="button" id="openSnippetMenuBtn" class="snippet-open-btn">📝 ข้อความที่เก็บไว้</button>
+                  <textarea id="activity-details" placeholder="เช่น การประชุมกับทีม, อ่านหนังสือบทที่ 5" style="width: 100%; max-width: 500px; margin: 0 auto; display: block; padding: 6px; background-color: #fff;"></textarea>
+                </div>
+                
+                <div class="center" style="margin-top: 2px;">
+                  <button id="save-activity-button" class="main-button">💾 บันทึกกิจกรรม</button>
+                </div>
+
+                <div class="button-container" style="margin-top: 2px;">
+                  <button type="button" class="main-button" onclick="toggleActivitiesVisibility()">👁️ แสดง/ซ่อนกิจกรรมทั้งหมด</button>
+                </div>
+
+                <button type="button" id="update-activity-button" class="hidden">🔄 อัปเดตกิจกรรม</button>
+                <button type="button" id="cancel-edit-activity-button" class="hidden">❌ ยกเลิก</button>
+                
+                <p id="activity-message" class="error-message" style="margin-top: 2px;"></p>
+              </form>
+            </div>
+          </div>
+
+          <div class="section-header main-section-header header-actions" onclick="toggleMainSection('manage-activities-section')">
+            <span>⚙️ จัดการกิจกรรม</span>
+            <span class="menu-icon">▼</span>
+          </div>
+          <div id="manage-activities-section" class="section-content main-section-content">
+            <div class="form-section no-border">
+              <form id="manage-activities-form">
+                <div style="text-align: center; margin: 2px 0;">
+                  <p id="password-status" style="margin: 2px 0; font-size: clamp(0.7rem, 1.5vw, 1rem); color: #f5a623;">
+                    🔒 สถานะ: ยังไม่มีการตั้งรหัสผ่าน
+                  </p>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 8px; margin: 4px 0; flex-wrap: wrap;">
+                  <button type="button" onclick="openExportOptionsModal()" style="width: 160px; border-radius: 30px; background-color: #1dd1a1; padding: 8px;" onmouseover="this.style.backgroundColor='#18a381'" onmouseout="this.style.backgroundColor='#1dd1a1'">💾 บันทึกข้อมูล</button>
+                  <button type="button" onclick="executeBackupToTelegram()" style="width: 160px; border-radius: 30px; background-color: #0088cc; padding: 8px; color:#fff; border:none; cursor:pointer;" onmouseover="this.style.backgroundColor='#006ba1'" onmouseout="this.style.backgroundColor='#0088cc'">📤 สำรองข้อมูลตอนนี้</button>
+                </div>
+
+                <div class="entry-group" style="font-size: clamp(0.8rem, 2.5vw, 1rem); margin-top: 2px;">
+                  <label for="backup-password">🔐 รหัสผ่านข้อมูล (ไม่บังคับ):</label>
+                  <div style="position: relative; margin-top: 2px;">
+                    <input type="password" id="backup-password" placeholder="ถ้าไม่ต้องการใช้รหัสผ่าน ให้ปล่อยว่างไว้" style="width: 100%; padding-right: 40px; padding: 8px; font-size: clamp(0.5rem, 2.5vw, 1.2rem); border-radius: 8px; background-color: #fff;">
+                    <span id="toggle-password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; font-size: clamp(0.8rem, 2.5vw, 1rem);">👁️</span>
+                  </div>
+                </div>
+
+                <div class="entry-group" style="margin-top: 2px;">
+                  <label for="backup-password-confirm">🔐 ยืนยันรหัสผ่าน:</label>
+                  <div style="position: relative; margin-top: 2px;">
+                    <input type="password" id="backup-password-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง" style="width: 100%; padding-right: 40px; padding: 8px; font-size: clamp(0.5rem, 2.5vw, 1.2rem); border-radius: 8px; background-color: #fff;">
+                    <span id="toggle-password-confirm" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none;">👁️</span>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 8px; margin-top: 2px;">
+                  <button type="button" onclick="saveBackupPassword(event)" style="width: 160px; border-radius: 30px; background-color: #f39c12; padding: 8px;" onmouseover="this.style.backgroundColor='#d35400'" onmouseout="this.style.backgroundColor='#f39c12'">🔒 ตั้งรหัสผ่าน</button>
+                  <button type="button" onclick="clearBackupPassword()" style="width: 160px; border-radius: 30px; background-color: #ff7f50; padding: 8px;" onmouseover="this.style.backgroundColor='#ff6347'" onmouseout="this.style.backgroundColor='#ff7f50'">❌ ลบรหัสผ่าน</button>
+                </div>
+
+                <div style="margin-top: 18px;">
+                  <div id="cutoff-header" class="summary-subsection-header" onclick="toggleTelegramConfigSection('cutoff-header','cutoff-body')" style="background: linear-gradient(135deg, #ff9f43 0%, #d35400 100%); color:#fff;">
+                    <span>✂️ ตัดยอดข้อมูล (เก็บเฉพาะรายละเอียดล่าสุด)</span>
+                    <span class="arrow">▼</span>
+                  </div>
+                  <div id="cutoff-body" style="display:none; background-color: #fff6ee; border: 1px solid #ffd8a8; border-radius: 0 0 10px 10px; padding: 14px; text-align: left; margin-top:-8px;">
+                    <p style="font-size:0.82em; text-align:center; color:#666; margin: 4px 0 12px 0; line-height:1.4;">
+                      คล้ายการ "ยกยอด" ในบัญชีรายรับรายจ่าย: ระบบจะรวมยอดกิจกรรมเก่า (จำนวนวัน, เวลารวม, แยกตามประเภทกิจกรรม) เก็บสะสมไว้ แล้วลบ "รายละเอียด" กิจกรรมเก่าออก เหลือไว้เฉพาะ N วันล่าสุด เพื่อให้แอปไม่หนักและโหลดเร็ว โดยหน้าสรุปกิจกรรมยังคงแสดงยอดรวมทั้งหมดถูกต้องเหมือนเดิม ระบบจะสำรองข้อมูลเต็มเป็นไฟล์ .json ให้อัตโนมัติก่อนตัดยอดทุกครั้ง
+                    </p>
+
+                    <p id="carryforward-status" style="text-align:center; font-size:0.82em; color:#555; margin: 4px 0 12px 0; line-height:1.4;">📌 ยังไม่เคยทำการตัดยอดข้อมูล</p>
+
+                    <label for="cutoff-keep-days">📅 จำนวนวันล่าสุดที่ต้องการเก็บรายละเอียดไว้:</label>
+                    <input type="number" id="cutoff-keep-days" min="1" value="30" style="background-color:#fff; width:100%; padding:8px; border-radius:8px; box-sizing:border-box;">
+
+                    <div style="display: flex; justify-content: center; margin-top: 10px;">
+                      <button type="button" onclick="performCutoffBackup()" style="border-radius: 30px; background-color: #d35400; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">✂️ ตัดยอดและสำรองข้อมูล</button>
+                    </div>
+
+                    <p style="font-size:0.78em; text-align:center; color:#999; margin: 14px 0 4px 0; line-height:1.4;">
+                      ⚠️ หากยอดสรุปดูผิดปกติ (เช่น "จำนวนวันที่มีกิจกรรม" มากกว่า "จำนวนวันทั้งหมด") ให้กด "ตรวจสอบยอดยกมา" ก่อน
+                      ระบบจะบอกว่ายอดผิดจริงหรือไม่ ปุ่มล้างจะไม่ล้างยอดที่ปกติ/มาจากไฟล์สำรองยกยอดโดยไม่ถามย้ำ และมีปุ่มคืนค่าให้
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+                      <button type="button" onclick="inspectCarryForwardStats()" style="border-radius: 30px; background-color: #fff; color:#0056b3; border: 1.5px solid #0056b3; padding: 6px 12px; cursor:pointer; font-size:0.85em;">🔍 ตรวจสอบยอดยกมา</button>
+                      <button type="button" onclick="resetCarryForwardStats()" style="border-radius: 30px; background-color: #fff; color:#d35400; border: 1.5px solid #d35400; padding: 6px 12px; cursor:pointer; font-size:0.85em;">🧹 ล้างยอดยกมาที่ผิดพลาด</button>
+                      <button type="button" onclick="reconcileCarryForwardNow()" style="border-radius: 30px; background-color: #fff; color:#8e44ad; border: 1.5px solid #8e44ad; padding: 6px 12px; cursor:pointer; font-size:0.85em;">🔧 ปรับยอดให้ไม่ซ้ำ</button>
+                      <button type="button" onclick="restoreCarryForwardStatsFromUndo()" style="border-radius: 30px; background-color: #fff; color:#27ae60; border: 1.5px solid #27ae60; padding: 6px 12px; cursor:pointer; font-size:0.85em;">↩️ คืนค่ายอดยกมา</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top: 18px;">
+                  <div id="partition-header" class="summary-subsection-header" onclick="toggleTelegramConfigSection('partition-header','partition-body')" style="background: linear-gradient(135deg, #00b894 0%, #00796b 100%); color:#fff;">
+                    <span>🗂️ การเก็บข้อมูลแบบราย 3 เดือน</span>
+                    <span class="arrow">▼</span>
+                  </div>
+                  <div id="partition-body" style="display:none; background-color: #effaf6; border: 1px solid #b8e6d6; border-radius: 0 0 10px 10px; padding: 14px; text-align: left; margin-top:-8px;">
+                    <p style="font-size:0.82em; text-align:center; color:#666; margin: 4px 0 12px 0; line-height:1.4;">
+                      กิจกรรมใหม่จะถูกเก็บแยกเป็นช่วงราย 3 เดือนอัตโนมัติ (ม.ค.-มี.ค., เม.ย.-มิ.ย., ก.ค.-ก.ย. และ ต.ค.-ธ.ค.) ตามวันที่ของกิจกรรม โดยรายละเอียดอยู่ครบทุกรายการ ไม่ถูกตัดทิ้ง
+                      ข้อมูลที่เก็บไว้แบบก้อนเดียวหรือแบบรายครึ่งปีเดิมยังใช้งานได้ตามปกติ และกดปุ่มด้านล่างเพื่อย้ายเข้าช่วงราย 3 เดือนได้
+                    </p>
+                    <p id="partition-status" style="text-align:center; font-size:0.82em; color:#555; margin: 4px 0 12px 0; line-height:1.4;">📌 กำลังโหลดสถานะ...</p>
+                    <div style="display: flex; justify-content: center; margin-top: 10px;">
+                      <button type="button" onclick="migrateActivitiesToQuarter()" style="border-radius: 30px; background-color: #00796b; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">🔀 ย้ายข้อมูลเดิมเข้าช่วงราย 3 เดือน</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top: 18px;">
+                  <div id="useraccounts-header" class="summary-subsection-header" onclick="toggleTelegramConfigSection('useraccounts-header','useraccounts-body')" style="background: linear-gradient(135deg, #6c5ce7 0%, #341f97 100%); color:#fff;">
+                    <span>👤 จัดการบัญชีผู้ใช้ (เข้าสู่ระบบ)</span>
+                    <span class="arrow">▼</span>
+                  </div>
+                  <div id="useraccounts-body" style="display:none; background-color: #f4f2ff; border: 1px solid #d6ccff; border-radius: 0 0 10px 10px; padding: 14px; text-align: left; margin-top:-8px;">
+                    <p style="font-size:0.82em; text-align:center; color:#666; margin: 4px 0 10px 0; line-height:1.4;">
+                      เพิ่ม/แก้ไข/ลบบัญชี และ <b>ตั้ง/ถอนแอดมิน</b> ได้จากในแอปโดยตรง ไม่ต้องเข้า Firebase Console
+                    </p>
+
+                    <!-- สถานะสิทธิ์ของผู้ที่ล็อกอินอยู่ (บอกชัดว่าตั้งแอดมินได้หรือไม่) -->
+                    <div id="my-role-banner" style="font-size:0.84em; line-height:1.5; border-radius:8px; padding:8px 10px; margin-bottom:12px; background:#fff; border:1px solid #e0d9ff; color:#444; word-break:break-all;">กำลังตรวจสอบสิทธิ์...</div>
+
+                    <!-- รายชื่อบัญชี + ปุ่มตั้ง/ถอนแอดมิน (แสดงเฉพาะแอดมิน) -->
+                    <div id="admin-roles-card" style="display:none; background:#fff; border:1px solid #e0d9ff; border-radius:8px; padding:10px; margin-bottom:12px;">
+                      <h4 class="account-subcard-title">🛡️ รายชื่อบัญชี และการตั้งแอดมิน</h4>
+                      <p style="font-size:0.8em; color:#666; margin:4px 0 8px 0; line-height:1.4;">กดปุ่ม <b>"ตั้งเป็นแอดมิน"</b> ใต้ชื่อแต่ละบัญชีได้เลย (แอดมินเปลี่ยน Bot Token ของ Telegram และจัดการบัญชีได้) ส่วนปุ่ม <b>"แก้ไข/ลบ"</b> จะกรอกอีเมลลงฟอร์มด้านล่างให้</p>
+                      <div id="admin-roles-list" style="font-size:0.85em; color:#444; margin-bottom:8px;">กำลังโหลด...</div>
+                      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                        <button type="button" onclick="refreshAdminList()" style="border-radius:30px; background-color:#6c5ce7; color:#fff; padding:8px 14px; border:none; cursor:pointer;">🔄 โหลดรายชื่อใหม่</button>
+                        <button type="button" class="btn-footer-settings-admin" onclick="openFooterSettingsModal()" style="display:none; border-radius:30px; background:linear-gradient(135deg,#1e40af,#3b82f6); color:#fff; padding:8px 14px; border:none; cursor:pointer;">🦶 ตั้งค่า Footer (เฉพาะแอดมิน)</button>
+                      </div>
+                    </div>
+
+                    <p style="font-size:0.78em; text-align:center; color:#888; margin: 0 0 10px 0; line-height:1.4;">
+                      <b>หมายเหตุ:</b> การแก้ไขหรือลบบัญชีอื่น ต้องทราบ "รหัสผ่านปัจจุบัน" ของบัญชีนั้นก่อนเสมอ (ข้อจำกัดของ Firebase ฝั่งเว็บ) แต่การ<b>ตั้ง/ถอนแอดมิน</b>ไม่ต้องใช้รหัสผ่าน
+                    </p>
+
+                    <div id="useraccounts-list" style="font-size:0.82em; color:#444; background:#fff; border:1px solid #e0d9ff; border-radius:6px; padding:8px 10px; margin-bottom:14px;">
+                      📝 ยังไม่มีชื่อเรียกบัญชีที่บันทึกไว้ (ตั้งชื่อเรียกได้ตอนเพิ่มบัญชีใหม่)
+                    </div>
+
+                    <!-- เพิ่มบัญชีใหม่ -->
+                    <div style="background:#fff; border:1px solid #e0d9ff; border-radius:8px; padding:10px; margin-bottom:12px;">
+                      <h4 class="account-subcard-title title-add">➕ เพิ่มบัญชีใหม่</h4>
+                      <label for="newacc-note">🏷️ ชื่อเรียก (ไม่บังคับ เช่น "แม่", "ลูกศิษย์คนที่ 2"):</label>
+                      <input type="text" id="newacc-note" placeholder="ใส่ชื่อเรียกให้จำง่าย" style="background-color:#fff;">
+                      <label for="newacc-email">📧 อีเมล:</label>
+                      <input type="email" id="newacc-email" placeholder="เช่น somchai@example.com" style="background-color:#fff;">
+                      <label for="newacc-password">🔐 รหัสผ่าน (อย่างน้อย 6 ตัวอักษร):</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="newacc-password" placeholder="ตั้งรหัสผ่าน" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('newacc-password')">👁️</span>
+                      </div>
+                      <label for="newacc-password-confirm">🔐 ยืนยันรหัสผ่าน:</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="newacc-password-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('newacc-password-confirm')">👁️</span>
+                      </div>
+                      <label for="newacc-is-admin" style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
+                        <input type="checkbox" id="newacc-is-admin" style="width:auto; margin:0;"> 🛡️ ตั้งเป็นแอดมินทันที
+                      </label>
+                      <div style="display:flex; justify-content:center; margin-top:10px;">
+                        <button type="button" onclick="addUserAccount()" style="border-radius: 30px; background-color: #6c5ce7; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">➕ เพิ่มบัญชี</button>
+                      </div>
+                    </div>
+
+                    <!-- แก้ไขบัญชี -->
+                    <div style="background:#fff; border:1px solid #e0d9ff; border-radius:8px; padding:10px; margin-bottom:12px;">
+                      <h4 class="account-subcard-title title-edit">✏️ แก้ไขบัญชี</h4>
+                      <label for="editacc-email">📧 อีเมลของบัญชีที่จะแก้ไข:</label>
+                      <input type="email" id="editacc-email" placeholder="อีเมลบัญชีที่ต้องการแก้ไข" style="background-color:#fff;">
+                      <label for="editacc-current-password">🔐 รหัสผ่านปัจจุบันของบัญชีนั้น:</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="editacc-current-password" placeholder="รหัสผ่านปัจจุบัน (จำเป็นต้องกรอก)" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('editacc-current-password')">👁️</span>
+                      </div>
+                      <label for="editacc-new-email">📧 อีเมลใหม่ (ไม่บังคับ ถ้าไม่เปลี่ยนให้เว้นว่าง):</label>
+                      <input type="email" id="editacc-new-email" placeholder="เว้นว่างถ้าไม่ต้องการเปลี่ยนอีเมล" style="background-color:#fff;">
+                      <label for="editacc-new-password">🔐 รหัสผ่านใหม่ (ไม่บังคับ ถ้าไม่เปลี่ยนให้เว้นว่าง):</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="editacc-new-password" placeholder="เว้นว่างถ้าไม่ต้องการเปลี่ยนรหัสผ่าน" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('editacc-new-password')">👁️</span>
+                      </div>
+                      <label for="editacc-new-password-confirm">🔐 ยืนยันรหัสผ่านใหม่:</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="editacc-new-password-confirm" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('editacc-new-password-confirm')">👁️</span>
+                      </div>
+                      <div style="display:flex; justify-content:center; margin-top:10px;">
+                        <button type="button" onclick="editUserAccount()" style="border-radius: 30px; background-color: #f39c12; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">✏️ บันทึกการแก้ไข</button>
+                      </div>
+                    </div>
+
+                    <!-- ลบบัญชี -->
+                    <div style="background:#fff; border:1px solid #e0d9ff; border-radius:8px; padding:10px;">
+                      <h4 class="account-subcard-title title-delete">🗑️ ลบบัญชี</h4>
+                      <label for="delacc-email">📧 อีเมลของบัญชีที่จะลบ:</label>
+                      <input type="email" id="delacc-email" placeholder="อีเมลบัญชีที่ต้องการลบ" style="background-color:#fff;">
+                      <label for="delacc-password">🔐 รหัสผ่านปัจจุบันของบัญชีนั้น:</label>
+                      <div class="pwd-field-wrapper">
+                        <input type="password" id="delacc-password" placeholder="รหัสผ่านปัจจุบัน (จำเป็นต้องกรอก)" style="background-color:#fff;">
+                        <span class="pwd-toggle-icon" onclick="toggleInputPassword('delacc-password')">👁️</span>
+                      </div>
+                      <div style="display:flex; justify-content:center; margin-top:10px;">
+                        <button type="button" onclick="deleteUserAccount()" style="border-radius: 30px; background-color: #e74c3c; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">🗑️ ลบบัญชีนี้</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top: 18px;">
+                  <div id="backup-telegram-header" class="summary-subsection-header" onclick="toggleTelegramConfigSection('backup-telegram-header','backup-telegram-body')" style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); color:#fff;">
+                    <span>📤 ตั้งค่าสำรองข้อมูลเข้า Telegram</span>
+                    <span class="arrow">▼</span>
+                  </div>
+                  <div id="backup-telegram-body" style="display:none; background-color: #f0f7ff; border: 1px solid #cfe2ff; border-radius: 0 0 10px 10px; padding: 14px; text-align: left; margin-top:-8px;">
+                    <p style="font-size:0.82em; text-align:center; color:#666; margin: 4px 0 12px 0; line-height:1.4;">ตั้งค่าว่าจะสำรอง "ผู้ทำกิจกรรมคนไหนบ้าง" แล้วกดปุ่มเพื่อส่งไฟล์สำรอง (.json) เข้ากลุ่มหรือแชท Telegram ได้ทันที</p>
+
+                    <label for="backup-telegram-person-mode" style="margin-top:0;">👤 ผู้ทำกิจกรรมที่จะสำรอง:</label>
+                    <select id="backup-telegram-person-mode" onchange="toggleBackupTelegramPersonMode()" style="background-color:#fff;">
+                      <option value="all">👥 ทุกคน</option>
+                      <option value="specific">✅ เลือกเฉพาะบางคน</option>
+                    </select>
+
+                    <div id="backup-telegram-person-list-container" style="display:none; max-height:150px; overflow-y:auto; border:1px solid #c2c2c2; padding:8px 12px; border-radius:5px; margin-top:6px; background-color:#fff;"></div>
+
+                    <label for="backup-telegram-bot-token">🤖 Bot Token:</label>
+                    <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" id="backup-telegram-bot-token" placeholder="ใส่ Bot Token จาก @BotFather" style="background-color:#fff;">
+
+                    <label for="backup-telegram-chat-id">💬 Chat ID:</label>
+                    <input type="text" id="backup-telegram-chat-id" placeholder="เช่น 123456, -100987 (คั่นด้วย , ได้หลายแชท)" style="background-color:#fff;">
+
+                    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                      <button type="button" onclick="copyReportTelegramToBackup()" style="border-radius: 30px; background-color: #6c757d; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">📋 ใช้ค่าจาก "ส่งสรุป"</button>
+                      <button type="button" onclick="saveBackupTelegramSettings()" style="border-radius: 30px; background-color: #28a745; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">💾 บันทึกการตั้งค่า</button>
+                      <button type="button" onclick="executeBackupToTelegram()" style="border-radius: 30px; background-color: #0088cc; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">📤 สำรองข้อมูลตอนนี้</button>
+                    </div>
+
+                    <p id="backup-telegram-status" style="text-align:center; font-size:0.82em; color:#555; margin-top:12px; margin-bottom:4px;">📌 ยังไม่เคยสำรองข้อมูลเข้า Telegram</p>
+                    <textarea id="backup-telegram-log" readonly style="width:100%; height:80px; font-size:11px; font-family:monospace; padding:8px; border:1px solid #c2c2c2; border-radius:5px; background:#fff; box-sizing:border-box; resize:vertical;" placeholder="ประวัติการสำรองล่าสุดจะแสดงที่นี่..."></textarea>
+                  </div>
+                </div>
+
+                <div class="entry-group" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px;">
+                  <label>🔐 จัดการบัญชีผู้ใช้:</label>
+                  <button type="button" onclick="openChangePasswordModal()" 
+                          style="width: 100%; background-color: #4a90e2; color: white; border-radius: 8px; padding: 10px; margin-top: 5px; border: none; cursor: pointer;">
+                    🔑 เปลี่ยนรหัสผ่านเข้าสู่ระบบ (Online)
+                  </button>
+                </div>
+
+                <div id="reset-app-card" style="display:none; margin-top: 18px; border: 2px solid #e74c3c; background: #fff5f5; border-radius: 12px; padding: 12px;">
+                  <h4 style="margin: 0 0 6px 0; color: #c0392b; text-align: center;">🧨 รีเซ็ตแอปทั้งหมด (เริ่มต้นใหม่)</h4>
+                  <p style="font-size: 0.85rem; color: #555; margin: 0 0 10px 0; line-height: 1.5; text-align: center;">
+                    ระบบจะ <b>สำรองข้อมูลทั้งหมดเป็นไฟล์ JSON ให้อัตโนมัติก่อน</b> จากนั้นจะล้างข้อมูลและการตั้งค่าทั้งหมดบน Server ทิ้งถาวร
+                    (ทุกบัญชี ทุกรายการ ทุกการตั้งค่า) เหมือนเปิดใช้แอปครั้งแรก<br>
+                    <b style="color:#c0392b;">การกระทำนี้ย้อนกลับไม่ได้</b> (เฉพาะแอดมิน)
+                  </p>
+                  <div style="display: flex; justify-content: center;">
+                    <button type="button" onclick="resetEntireApp()" style="border-radius: 30px; background-color: #c0392b; color: #fff; padding: 8px 18px; border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#922b21'" onmouseout="this.style.backgroundColor='#c0392b'">🧨 รีเซ็ตแอปทั้งหมด</button>
+                  </div>
+                </div>
+
+                <div class="summary-subsection" style="margin-top: 2px;">
+                  <div style="display: flex; justify-content: center; margin-bottom: 2px;">
+                    <button type="button" onclick="cleanAllData()" class="clean-data-btn" style="background-color: #dc3545; border-radius: 30px; color: white; padding: 8px 18px;" onmouseover="this.style.backgroundColor='#c82333'" onmouseout="this.style.backgroundColor='#dc3545'">🧹 ทำความสะอาดข้อมูลทั้งหมด</button>
+                  </div>
+                  <p style="text-align: center; font-size: 0.85rem; color: #666; margin-top: 2px;">🔍 ตรวจสอบสุขภาพข้อมูล, ลบข้อมูลซ้ำ, กิจกรรมขยะ และไฟล์ที่ไม่จำเป็น</p>
+                </div>
+              </form>
+            </div>
+          </div>
+          
+          <div class="section-header main-section-header header-summary" onclick="toggleMainSection('summary-section')">
+            <span>📊 สรุปกิจกรรม</span>
+            <span class="menu-icon">▼</span>
+          </div>
+          <div id="summary-section" class="section-content main-section-content">
+            <div class="form-section no-border">
+              <form id="summary-form">
+                <div class="entry-form" style="margin-bottom: 2;">
+                  <div class="entry-group">
+                    <label for="summary-type-select">📈 ประเภทการสรุป:</label>
+                    <select id="summary-type-select" onchange="loadSummaryData()" style="background-color: #fff;">
+                      <option value="brief-summary">📋 สรุปอย่างย่อ</option>
+                      <option value="single-day">📅 ตามวันที่เลือก</option>
+                      <option value="date-range">📆 ตามช่วงวันที่</option>
+                      <option value="all-time">📊 ทั้งหมด</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="summary-controls">
+                  <div class="auto-selected-person" id="autoSelectedPerson" style="display: none; background-color: #f8f9fa; padding: 8px 12px; border-radius: 15px; border: 1px solid #dee2e6; margin-bottom: 2px; text-align: center;">
+                    <label style="font-weight: bold; margin-right: 8px; color: #495057; display: inline-block; width: auto; margin-bottom: 0;">👤 ผู้ทำกิจกรรม:</label>
+                    <span id="selectedPersonName" style="color: #28a745; font-size: 1rem; font-weight: bold;"></span>
+                  </div>
+
+                  <div class="person-filter-container" id="personFilterContainer">
+                    <label for="personFilter">👤 ผู้ทำกิจกรรม:</label>
+                    <select id="personFilter" onchange="loadSummaryData()" style="background-color: #fff;">
+                      <option value="all">👥 ทุกคน</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div id="summary-date-picker" class="summary-subsection hidden">
+                  <label class="summary-subsection-header">📅 เลือกวันที่</label>
+                  <div class="summary-date-display">
+                    <div class="date-label">📅 เลือกวันที่:</div>
+                    <input type="date" id="summary-date" style="width: 100%; max-width: 200px; padding: 8px; font-size: 14px; background-color: #fff;">
+                  </div>
+                </div>
+
+                <div id="summary-date-range" class="summary-subsection hidden">
+                  <label class="summary-subsection-header">📆 เลือกช่วงวันที่</label>
+                  <div class="summary-date-display">
+                    <div class="date-label">🔢 ย้อนหลังกี่วัน:</div>
+                    <input type="number" id="summary-days-back" min="1" max="3650" step="1" inputmode="numeric" placeholder="เช่น 7" oninput="onSummaryDaysBackInput()" style="width: 100%; max-width: 200px; padding: 8px; font-size: 14px; background-color: #fff;">
+                  </div>
+                  <div style="width: 100%; margin-bottom: 5px;">
+                    <div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+                      <button type="button" class="days-back-quick-btn" data-days="3" onclick="setSummaryDaysBack(3)" style="border: 1px solid #546de5; background: #fff; color: #546de5; border-radius: 20px; padding: 3px 12px; cursor: pointer; width: auto;">3 วัน</button>
+                      <button type="button" class="days-back-quick-btn" data-days="7" onclick="setSummaryDaysBack(7)" style="border: 1px solid #546de5; background: #fff; color: #546de5; border-radius: 20px; padding: 3px 12px; cursor: pointer; width: auto;">7 วัน</button>
+                      <button type="button" class="days-back-quick-btn" data-days="10" onclick="setSummaryDaysBack(10)" style="border: 1px solid #546de5; background: #fff; color: #546de5; border-radius: 20px; padding: 3px 12px; cursor: pointer; width: auto;">10 วัน</button>
+                      <button type="button" class="days-back-quick-btn" data-days="14" onclick="setSummaryDaysBack(14)" style="border: 1px solid #546de5; background: #fff; color: #546de5; border-radius: 20px; padding: 3px 12px; cursor: pointer; width: auto;">14 วัน</button>
+                      <button type="button" class="days-back-quick-btn" data-days="30" onclick="setSummaryDaysBack(30)" style="border: 1px solid #546de5; background: #fff; color: #546de5; border-radius: 20px; padding: 3px 12px; cursor: pointer; width: auto;">30 วัน</button>
+                    </div>
+                    <p id="summary-days-back-hint" style="font-size: 0.8em; color: #666; text-align: center; margin: 6px 0 0 0; line-height: 1.4;"></p>
+                  </div>
+                  <div class="summary-date-display">
+                    <div class="date-label">📅 จากวันที่:</div>
+                    <input type="date" id="summary-start-date" style="width: 100%; max-width: 200px; padding: 8px; font-size: 14px; background-color: #fff;">
+                  </div>
+                  <div class="summary-date-display">
+                    <div class="date-label">📅 ถึงวันที่:</div>
+                    <input type="date" id="summary-end-date" style="width: 100%; max-width: 200px; padding: 8px; font-size: 14px; background-color: #fff;">
+                  </div>
+                </div>
+                
+                <div class="summary-subsection" style="margin-top: 12px;">
+                  <div id="report-telegram-header" class="summary-subsection-header" onclick="toggleTelegramConfigSection('report-telegram-header','report-telegram-body')" style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); color:#fff;">
+                    <span>📨 ตั้งค่าส่งสรุปเข้า Telegram</span>
+                    <span class="arrow">▼</span>
+                  </div>
+                  <div id="report-telegram-body" style="display:none; background-color: #f0f7ff; border: 1px solid #cfe2ff; border-radius: 0 0 10px 10px; padding: 14px; text-align: left; margin-top:-8px;">
+                    <p style="font-size:0.82em; text-align:center; color:#666; margin: 4px 0 12px 0; line-height:1.4;">กด "📊 ดูสรุป" ตามที่ตั้งค่าไว้ด้านบน แล้วกดปุ่ม "📨 ส่งเข้า Telegram" ในหน้าต่างสรุป เพื่อส่งรูปสรุปเข้ากลุ่มหรือแชท Telegram ได้ทันที</p>
+
+                    <label for="report-telegram-bot-token" style="margin-top:0;">🤖 Bot Token:</label>
+                    <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" id="report-telegram-bot-token" placeholder="ใส่ Bot Token จาก @BotFather" style="background-color:#fff;">
+
+                    <label for="report-telegram-chat-id">💬 Chat ID:</label>
+                    <input type="text" id="report-telegram-chat-id" placeholder="เช่น 123456, -100987 (คั่นด้วย , ได้หลายแชท)" style="background-color:#fff;">
+
+                    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                      <button type="button" onclick="copyBackupTelegramToReport()" style="border-radius: 30px; background-color: #6c757d; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">📋 ใช้ค่าจาก "สำรองข้อมูล"</button>
+                      <button type="button" onclick="saveReportTelegramSettings()" style="border-radius: 30px; background-color: #28a745; color:#fff; padding: 8px 14px; border:none; cursor:pointer;">💾 บันทึกการตั้งค่า</button>
+                    </div>
+
+                    <p id="report-telegram-status" style="text-align:center; font-size:0.82em; color:#555; margin-top:12px; margin-bottom:0;">📌 ยังไม่เคยส่งสรุปเข้า Telegram</p>
+                  </div>
+                </div>
+
+                <div class="summary-subsection" style="margin-top: 6px;">
+                  <label for="summary-show-details" style="display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-weight: 500;">
+                    <input type="checkbox" id="summary-show-details" checked style="width: auto; margin: 0; transform: scale(1.2);">
+                    <span>📋 แสดงรายละเอียดกิจกรรม (ตารางรายการ)</span>
+                  </label>
+                  <p style="font-size: 0.8em; color: #666; text-align: center; margin: 4px 0 0 0; line-height: 1.4;">ถ้าไม่ติ๊ก จะแสดงเฉพาะส่วนสรุปด้านบน (ไม่แสดงตารางรายการกิจกรรม) ใช้กับทุกรูปแบบ ทั้งแสดงบนจอ / XLSX / PDF</p>
+                </div>
+
+                <div class="summary-subsection">
+                  <div class="button-container" style="text-align: center; margin-top: 2px;">
+                    <button type="button" onclick="viewSummary()" style="display: inline-block; background-color: #7d5fff; color: #fff; border: 2px solid #546de5; border-radius: 30px; padding: 5px 15px; font-size: 16px; font-weight: 500; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.2); transition: all 0.25s ease; width: auto; min-width: fit-content;" onmouseover="this.style.transform='scale(1.05)'; this.style.backgroundColor='#5f44d9';" onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#7d5fff';">📊 ดูสรุป</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>    
+      </div>   
+    </div>
+
+    <div id="activitiesSection" style="display: none; margin-top: 2px; width: 100%;">
+      <div class="table-container">
+        <table id="activityTable">
+          <thead>
+            <tr>
+              <th>📅 วันเดือนปี</th>
+              <th>⏰ เวลาเริ่มต้น</th>
+              <th>👤 ผู้ทำกิจกรรม</th>
+              <th>📊 ประเภทกิจกรรม</th>
+              <th>⏱️ ระยะเวลา</th>
+              <th>📄 รายละเอียด</th>
+              <th>🔧 การจัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="activityBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="summaryModal" class="modal-overlay">
+      <div class="modal-content-container">
+        <div id="modalBodyContent" class="summaryResult"></div>
+        <div class="modal-controls">
+          <button id="saveSummaryAsImageBtn" class="modal-control-btn">
+            🖼️ บันทึกเป็นรูปภาพ
+          </button>
+          <button onclick="shareImage()" class="modal-control-btn share-btn">
+            📤 แชร์รูปภาพ
+          </button>
+          <button id="sendSummaryTelegramBtn" onclick="sendSummaryImageToTelegram()" class="modal-control-btn" style="background-color:#0088cc; color:#fff;">
+            📨 ส่งเข้า Telegram
+          </button>
+          <button type="button"
+                  onclick="closeSummaryModal()"
+                  class="modal-control-btn modal-close-btn">
+            ❌ ปิดหน้าต่างนี้
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="summaryOutputModal" class="modal-overlay">
+      <div class="format-modal-content">
+        <h3>📊 เลือกรูปแบบการแสดงผลสรุป</h3>
+        <div class="format-modal-buttons">
+          <button type="button" class="btn-display" onclick="handleSummaryOutput('display')">📺 แสดงบนจอ</button>
+          <button type="button" class="btn-xlsx" onclick="handleSummaryOutput('xlsx')">📊 บันทึกเป็น XLSX</button>
+          <button type="button" class="btn-pdf" onclick="handleSummaryOutput('pdf')">📄 บันทึกเป็น PDF</button>
+          <button type="button" class="btn-cancel" onclick="closeSummaryOutputModal()">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="personModal" class="popup-overlay">
+      <div class="popup-content" style="max-width: 600px; background-color: #f0f8ff;">
+        <h2 id="personModalTitle" style="color: #0056b3; text-align: center;"></h2>
+        <input type="hidden" id="personEditValue">
+        <input type="text" id="modalPersonName" placeholder="👤 ชื่อผู้ทำกิจกรรม" style="background-color: #fff;">
+        <div class="modal-button-group">
+          <button type="button" id="savePersonBtn" style="background-color: #28a745;">💾 บันทึก</button>
+          <button type="button" id="cancelPersonBtn" class="close-popup-btn">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="activityTypeModal" class="popup-overlay">
+      <div class="popup-content" style="max-width: 600px; background-color: #f0f8ff;">
+        <h2 id="activityTypeModalTitle" style="color: #0056b3; text-align: center;"></h2>
+        <input type="hidden" id="activityTypeEditValue">
+        <input type="text" id="modalActivityTypeName" placeholder="📊 ชื่อประเภทกิจกรรม" style="background-color: #fff;">
+        <div class="modal-button-group">
+          <button type="button" id="saveActivityTypeBtn" style="background-color: #28a745;">💾 บันทึก</button>
+          <button type="button" id="cancelActivityTypeBtn" class="close-popup-btn">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="snippetModal" class="popup-overlay">
+      <div class="popup-content snippet-modal">
+        <h2 class="snippet-title">📝 ข้อความที่เก็บไว้</h2>
+        <div class="snippet-shared-note" style="text-align:center; font-size:0.82em; color:#666; margin:-4px 0 8px;">🌐 ใช้ร่วมกันทุกบัญชี — ใครเพิ่ม/แก้ไข/ลบ ทุกคนเห็นเหมือนกัน</div>
+
+        <div class="snippet-editor">
+          <label id="snippetEditorLabel" for="snippetInput">➕ เพิ่มข้อความใหม่:</label>
+          <textarea id="snippetInput" maxlength="1000" placeholder="พิมพ์ข้อความที่ต้องการเก็บไว้ใช้ซ้ำ"></textarea>
+          <div class="snippet-editor-actions">
+            <button type="button" id="snippetSaveBtn" class="snippet-btn snippet-btn-save">💾 เก็บข้อความ</button>
+            <button type="button" id="snippetGrabBtn" class="snippet-btn snippet-btn-grab">📥 ดึงจากช่องรายละเอียด</button>
+            <button type="button" id="snippetCancelEditBtn" class="snippet-btn snippet-btn-cancel hidden">❌ ยกเลิกแก้ไข</button>
+          </div>
+        </div>
+
+        <div id="snippetList" class="snippet-list"></div>
+
+        <div class="modal-button-group">
+          <button type="button" id="snippetCloseBtn" class="close-popup-btn">❌ ปิด</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="changePasswordModal" class="modal-overlay">
+      <div class="format-modal-content" style="max-width: 400px; width: 90%;">
+        <h3 style="margin-top: 0; color: #4a90e2;">🔑 เปลี่ยนรหัสผ่าน (เข้าสู่ระบบ)</h3>
+        <p style="font-size: 14px; color: #666; margin-bottom: 20px;">
+          เพื่อความปลอดภัย กรุณายืนยันรหัสผ่านเดิมก่อนตั้งรหัสใหม่
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;">
+          
+          <div style="text-align: left;">
+            <label for="oldFirebasePassword" style="display: block; margin-bottom: 5px;">รหัสผ่านเดิม:</label>
+            <div style="position: relative;">
+                <input type="password" id="oldFirebasePassword" placeholder="กรอกรหัสปัจจุบัน" style="width: 100%; padding: 10px; padding-right: 40px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;">
+                <span onclick="toggleInputPassword('oldFirebasePassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px;">👁️</span>
+            </div>
+          </div>
+
+          <div style="text-align: left;">
+            <label for="newFirebasePassword" style="display: block; margin-bottom: 5px;">ตั้งรหัสผ่านใหม่:</label>
+            <div style="position: relative;">
+                <input type="password" id="newFirebasePassword" placeholder="รหัสใหม่ (ขั้นต่ำ 6 ตัว)" style="width: 100%; padding: 10px; padding-right: 40px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;">
+                <span onclick="toggleInputPassword('newFirebasePassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px;">👁️</span>
+            </div>
+          </div>
+
+          <div style="text-align: left;">
+            <label for="confirmFirebasePassword" style="display: block; margin-bottom: 5px;">ยืนยันรหัสผ่านใหม่:</label>
+            <div style="position: relative;">
+                <input type="password" id="confirmFirebasePassword" placeholder="พิมพ์อีกครั้ง" style="width: 100%; padding: 10px; padding-right: 40px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;">
+                <span onclick="toggleInputPassword('confirmFirebasePassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px;">👁️</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="format-modal-buttons">
+          <button onclick="handleChangePassword()" style="background-color: #28a745; width: 100%; margin-bottom: 10px;">💾 ยืนยันการเปลี่ยน</button>
+          <button onclick="closeChangePasswordModal()" class="btn-cancel" style="width: 100%;">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast-notification" style="display: none;"></div>
+
+    <div id="exportOptionsModal" class="modal-overlay">
+      <div class="format-modal-content">
+        <h3>💾 เลือกประเภทการบันทึกข้อมูล</h3>
+        <p style="font-size:0.78em; color:#777; text-align:center; margin:-4px 0 8px 0; line-height:1.4;">
+          📦 "สำรองแบบยกยอด" จะเก็บรายละเอียดกิจกรรมไว้เฉพาะ N วันล่าสุด (ตามจำนวนวันที่ตั้งไว้ในหัวข้อ "✂️ ตัดยอดข้อมูล" ด้านล่าง) ส่วนข้อมูลที่เก่ากว่านั้นจะถูกยกยอดเป็นยอดสรุปแนบไปกับไฟล์แทน ทำให้ไฟล์เล็กลง และเมื่อนำไฟล์นี้ไป Import กลับ จะได้ยอดสรุปรวมครบถ้วนเหมือนก่อนยกยอดทุกประการ (ไม่กระทบข้อมูลจริงในเครื่อง/ระบบตอนนี้)
+        </p>
+        <div class="format-modal-buttons">
+          <button onclick="saveToFile()" style="background-color: #0d47a1;">💾 บันทึกข้อมูลทั้งหมด (ทุกบัญชี)</button>
+          <button onclick="performCarryForwardBackup()" style="background-color: #6c5ce7;">📦 สำรองแบบยกยอด (เก็บ N วันล่าสุด + ยอดยกมา)</button>
+          <button onclick="exportSelectedAccount()" style="background-color: #ff9800;">💾 บันทึกบัญชีที่เลือก (ทั้งหมด)</button>
+          <button onclick="initiateSingleDateExport()" style="background-color: #009688;">📅 บันทึกเฉพาะวันที่เลือก (บัญชีนี้)</button>
+          <button class="btn-cancel" onclick="closeExportOptionsModal()">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="singleDateExportModal" class="modal-overlay">
+      <div class="format-modal-content">
+        <h3>📆 เลือกช่วงวันที่ต้องการบันทึก</h3>
+        <p>📁 ข้อมูลจากบัญชี: <strong id="singleDateAccountName"></strong></p>
+        <div class="entry-form" style="margin-bottom: 2px;">
+          <div class="entry-group">
+            <label for="exportStartDate">📅 จากวันที่:</label>
+            <input type="date" id="exportStartDate" required style="background-color: #fff;">
+          </div>
+          <div class="entry-group">
+            <label for="exportEndDate">📅 ถึงวันที่:</label>
+            <input type="date" id="exportEndDate" required style="background-color: #fff;">
+          </div>
+        </div>
+        <div class="format-modal-buttons">
+          <button class="btn-display" onclick="processDateRangeExport()">💾 บันทึกข้อมูล</button>
+          <button class="btn-cancel" onclick="closeSingleDateExportModal()">❌ ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <footer id="appFooter" class="app-footer has-custom-footer" data-default-icon="©" data-default-owner="281069 co-manpai-atvt" data-default-note="All Rights Reserved.">
+      <div id="appFooterBox" class="app-footer-box">
+        <div id="appFooterMain">&copy; 281069 co-manpai-atvt. All Rights Reserved.</div>
+        <div id="appFooterExtra" style="display:none;"></div>
+      </div>
+    </footer>
+
+  <!-- Footer Settings Modal (เฉพาะแอดมิน) -->
+  <div id="footerSettingsModal" class="modal-overlay" style="z-index: 1100;">
+    <div class="format-modal-content" style="max-width: 660px; width: 95%; max-height: 92vh; overflow-y: auto; text-align: left; border-radius: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px;">
+        <h3 style="margin: 0; color: #1e40af; font-size: 18px;">🦶 ตั้งค่าแถบด้านล่างเว็บ (Footer · เฉพาะแอดมิน)</h3>
+        <button type="button" onclick="closeFooterSettingsModal()" style="background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: #64748b; padding: 2px 6px;">&times;</button>
+      </div>
+      <p style="margin: 0 0 12px 0; font-size: 13px; color: #64748b;">
+        ปรับแต่งข้อความ เลือกไอคอน/Emoji ปรับสีพื้นหลัง สีตัวอักษร และรูปร่างกรอบได้อิสระ เมื่อกดบันทึกทุกบัญชีและทุกเครื่องจะอัปเดตตามทันที
+      </p>
+
+      <div style="margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #1e3a8a; margin: 0;">
+          <input type="checkbox" id="ft-visible" checked style="width: 18px; height: 18px; accent-color: #1e40af;">
+          <span>👁️ แสดงแถบ Footer ด้านล่างเว็บ</span>
+        </label>
+      </div>
+
+      <div id="ft-preview" style="margin: 10px 0 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #93c5fd; text-align: center;"></div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="ft-icon" style="display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: #1e293b;">✨ ไอคอน / Emoji ด้านหน้า (คลิกเลือกหรือพิมพ์เองก็ได้)</label>
+        <input type="text" id="ft-icon" maxlength="12" placeholder="เช่น ©, 📅 (เว้นว่างเพื่อซ่อน)" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        <div id="ft-emojis" style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;"></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px;">
+        <div>
+          <label for="ft-owner" style="display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: #1e293b;">🏷️ ชื่อร้าน / เจ้าของ / โครงการ</label>
+          <input type="text" id="ft-owner" maxlength="120" placeholder="เช่น 281069 co-manpai-atvt" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        </div>
+        <div>
+          <label for="ft-note" style="display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: #1e293b;">📝 ข้อความรอง / ลิขสิทธิ์ / คำชี้แจง</label>
+          <input type="text" id="ft-note" maxlength="160" placeholder="เช่น All Rights Reserved." style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        </div>
+        <div>
+          <label for="ft-version" style="display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: #1e293b;">🔖 ป้ายเวอร์ชัน (เว้นว่างเพื่อซ่อน)</label>
+          <input type="text" id="ft-version" maxlength="32" placeholder="เช่น v2.0" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        </div>
+        <div>
+          <label for="ft-extra" style="display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: #1e293b;">💬 บรรทัดที่ 2 เพิ่มเติม (ไม่บังคับ)</label>
+          <input type="text" id="ft-extra" maxlength="200" placeholder="เช่น เบอร์โทร / ช่องทางติดต่อ" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        </div>
+      </div>
+
+      <div style="padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #dbeafe; margin-bottom: 12px;">
+        <div style="font-weight: 700; font-size: 13.5px; color: #1e3a8a; margin-bottom: 8px;">🎨 ปรับสีตัวอักษร สีพื้นหลัง และรูปแบบกรอบ</div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+          <div>
+            <label for="ft-bg1" style="display: block; font-size: 12.5px; margin-bottom: 3px; color: #334155;">สีพื้นหลัง 1</label>
+            <input type="color" id="ft-bg1" value="#FAFAD2" style="width: 100%; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+          </div>
+          <div>
+            <label for="ft-bg2" style="display: block; font-size: 12.5px; margin-bottom: 3px; color: #334155;">สีพื้นหลัง 2 (ไล่สี)</label>
+            <input type="color" id="ft-bg2" value="#FFF8DC" style="width: 100%; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+          </div>
+          <div>
+            <label for="ft-tx" style="display: block; font-size: 12.5px; margin-bottom: 3px; color: #334155;">สีตัวอักษร</label>
+            <input type="color" id="ft-tx" value="#1f2937" style="width: 100%; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+          </div>
+          <div>
+            <label for="ft-bd" style="display: block; font-size: 12.5px; margin-bottom: 3px; color: #334155;">สีเส้นขอบกรอบ (Border)</label>
+            <input type="color" id="ft-bd" value="#d4c77a" style="width: 100%; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label for="ft-shape" style="display: block; font-weight: 700; font-size: 13px; margin-bottom: 4px; color: #1e293b;">📐 รูปแบบกรอบพื้นหลัง</label>
+          <select id="ft-shape" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff;">
+            <option value="pill">💊 วงรี / แคปซูล (ค่าเริ่มต้น)</option>
+            <option value="rounded">▢ สี่เหลี่ยมมุมมน</option>
+            <option value="square">⬜ สี่เหลี่ยมมุมฉาก</option>
+            <option value="oval">🥚 วงรีโค้งกว้าง</option>
+            <option value="circle">⚪ วงกลม</option>
+            <option value="bar">➖ แถบเต็มความกว้างล่างสุด</option>
+          </select>
+        </div>
+
+        <div style="font-size: 12.5px; color: #475569; margin-top: 10px; font-weight: 700;">ธีมสีสำเร็จรูป (คลิกใช้ได้ทันที):</div>
+        <div id="ft-themes" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;"></div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="ft-save-btn" onclick="saveFooterSettings()" style="flex: 2; min-width: 190px; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; border-radius: 8px; padding: 11px 14px; font-weight: 700; font-size: 14px; cursor: pointer;">💾 บันทึก Footer (ใช้ทุกเครื่อง)</button>
+        <button type="button" onclick="applyFooterPreset('standard')" style="flex: 1; min-width: 120px; background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;">📋 แบบมาตรฐาน</button>
+        <button type="button" onclick="applyFooterPreset('short')" style="flex: 1; min-width: 120px; background: #eef2ff; color: #1e3a8a; border: 1px solid #818cf8; border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;">🧹 แบบสั้นกระชับ</button>
+        <button type="button" onclick="applyFooterPreset('default')" style="flex: 1; min-width: 120px; background: #f1f5f9; color: #0f172a; border: 1px solid #94a3b8; border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;">↺ ค่าเริ่มต้น</button>
+        <button type="button" onclick="closeFooterSettingsModal()" class="btn-cancel" style="flex: 1; min-width: 90px; border-radius: 8px; padding: 10px 12px; font-size: 13px;">❌ ปิด</button>
+      </div>
+    </div>
+  </div>
+  <div id="print-container" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       FIREBASE MODULAR SDK - Loaded via ES Module
+       ============================================================ -->
+  <script type="module">
+    // 1. Import Firebase Modular SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { 
+      getAuth,
+      initializeAuth,
+      browserLocalPersistence,
+      indexedDBLocalPersistence,
+      browserSessionPersistence,
+      setPersistence,
+      signInWithEmailAndPassword, 
+      signOut, 
+      onAuthStateChanged,
+      EmailAuthProvider,
+      reauthenticateWithCredential,
+      createUserWithEmailAndPassword,
+      updateEmail,
+      updatePassword,
+      deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { 
+      getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      enableMultiTabIndexedDbPersistence,
+      collection,
+      onSnapshot,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      where,
+      getDocs,
+      getDoc,
+      runTransaction,
+      writeBatch,
+      setDoc,
+      serverTimestamp,
+      deleteField,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // 2. Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-MhlAemlVsj3OeOdY1tfQFNdDLRjT2-Y",
+      authDomain: "co-manpai-atvt.firebaseapp.com",
+      databaseURL: "https://co-manpai-atvt-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "co-manpai-atvt",
+      storageBucket: "co-manpai-atvt.firebasestorage.app",
+      messagingSenderId: "157760657746",
+      appId: "1:157760657746:web:0ddb3786c72f6c575c028b"
+    };
+    window.__FIREBASE_CONFIG__ = firebaseConfig;
+    window.__FIREBASE_PROJECT_ID__ = firebaseConfig.projectId;
+
+    // 2.5 Prepare Auth persistence / Keystore session BEFORE initializing Auth
+    let _authPrep = { shouldAutoLogin: false };
+    try {
+      if (window.AuthSession && typeof window.AuthSession.prepareAuthStorageBeforeInit === 'function') {
+        _authPrep = await window.AuthSession.prepareAuthStorageBeforeInit(firebaseConfig);
+      }
+    } catch (prepErr) {
+      console.warn('AuthSession prep warning:', prepErr);
+    }
+    window.__authPrepResult = _authPrep;
+
+    // 3. Initialize Firebase (only once)
+    const app = initializeApp(firebaseConfig);
+    let auth;
+    try {
+      auth = initializeAuth(app, {
+        persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence]
+      });
+    } catch (_) {
+      auth = getAuth(app);
+    }
+
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+        experimentalForceLongPolling: true
+      });
+      console.log('✅ Firestore persistence initialized (persistentLocalCache + LongPolling)');
+    } catch (dbErr) {
+      db = getFirestore(app);
+      enableMultiTabIndexedDbPersistence(db)
+        .then(() => {
+          console.log('✅ Firestore persistence enabled (multi-tab) - Modular SDK');
+        })
+        .catch((err) => {
+          if (err.code === 'failed-precondition') {
+            console.warn('⚠️ Multiple tabs open, persistence enabled in first tab only');
+          } else if (err.code === 'unimplemented') {
+            console.warn('⚠️ Browser does not support persistence');
+          } else {
+            console.warn('⚠️ Persistence error:', err);
+          }
+        });
+    }
+
+    // 3.5 Secondary App Instance (สำหรับเพิ่ม/แก้ไข/ลบ "บัญชีผู้ใช้อื่น" โดยไม่กระทบ Session ของผู้ที่กำลังใช้งานอยู่)
+    //     หลักการ: สร้าง Auth คนละตัวแยกต่างหาก ใช้แค่ชั่วคราวตอนทำรายการ แล้ว signOut ทิ้งทันที
+    const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+    const secondaryAuth = getAuth(secondaryApp);
+    window.secondaryAuth = secondaryAuth;
+
+    // 5. แนบตัวแปรและฟังก์ชันไปยัง window เพื่อให้ script.js เรียกใช้ได้
+    window.auth = auth;
+    window.db = db;
+
+    // Auth Functions
+    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+    window.signOut = signOut;
+    window.setPersistence = setPersistence;
+    window.browserLocalPersistence = browserLocalPersistence;
+    window.browserSessionPersistence = browserSessionPersistence;
+    window.onAuthStateChanged = onAuthStateChanged;
+    window.EmailAuthProvider = EmailAuthProvider;
+    window.reauthenticateWithCredential = reauthenticateWithCredential;
+    window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+    window.updateEmail = updateEmail;
+    window.updatePassword = updatePassword;
+    window.deleteUser = deleteUser;
+
+    // Firestore Functions - Core
+    window.collection = collection;
+    window.doc = doc;
+    window.setDoc = setDoc;
+    window.serverTimestamp = serverTimestamp;
+    window.addDoc = addDoc;
+    window.updateDoc = updateDoc;
+    window.deleteDoc = deleteDoc;
+    window.deleteField = deleteField;
+
+    // Firestore Functions - Query
+    window.query = query;
+    window.orderBy = orderBy;
+    window.where = where;
+    window.limit = limit;
+    window.getDocs = getDocs;
+    window.getDoc = getDoc;
+    window.onSnapshot = onSnapshot;
+
+    // Firestore Functions - Batch & Transaction
+    window.writeBatch = writeBatch;
+    window.runTransaction = runTransaction;
+
+    // 6. Create wrapper function for auth state to avoid timing issues
+    window.setupAuthListener = function(callback) {
+      return onAuthStateChanged(auth, callback);
+    };
+
+    console.log('✅ Firebase Modular SDK initialized and attached to window');
+  </script>
+
+  <!-- ============================================================
+       MAIN APPLICATION SCRIPT
+       ============================================================ -->
+  <script src="script.js?v=20261222b"></script>
+  <script src="datetime-combo.js?v=20261222b"></script>
+
+  <!-- ============================================================
+       AUTHENTICATION AND UI LOGIC (Using Modular SDK via window)
+       ============================================================ -->
+  <script>
+    const loginOverlay = document.getElementById('login-overlay');
+    const btnLogout = document.getElementById('btnLogout');
+    let _activeAuthUid = null;
+    let _bootSafetyTimer = setTimeout(() => {
+      if (!window.auth || !window.auth.currentUser) {
+        if (window.AuthSession) window.AuthSession.showLoginOverlay();
+        else if (loginOverlay) loginOverlay.classList.remove('hidden');
+      }
+    }, 6000);
+
+    function setupAuthListenerWithRetry() {
+      if (typeof window.setupAuthListener === 'function') {
+        window.setupAuthListener(async (user) => {
+          if (_bootSafetyTimer) { clearTimeout(_bootSafetyTimer); _bootSafetyTimer = null; }
+          const userStatusBar = document.getElementById('user-status-bar');
+          const userDisplaySpan = document.getElementById('current-user-display');
+
+          if (user) {
+            if (_activeAuthUid === user.uid) {
+              if (window.AuthSession) window.AuthSession.hideLoginOverlay();
+              return;
+            }
+            _activeAuthUid = user.uid;
+
+            if (window.AuthSession) {
+              window.AuthSession.hideLoginOverlay();
+              window.AuthSession.markTabActive();
+              const rememberPref = window.AuthSession.getRememberPreference();
+              if (rememberPref) {
+                window.AuthSession.saveSession(user, window.isAppAdmin ? 'admin' : '', true).catch(() => {});
+              }
+            } else if (loginOverlay) {
+              loginOverlay.classList.add('hidden');
+              loginOverlay.style.display = 'none';
+            }
+
+            if (btnLogout) btnLogout.style.display = 'inline-block';
+            console.log("User signed in:", user.email);
+
+            if (userStatusBar && userDisplaySpan) {
+              userStatusBar.style.display = 'block';
+              userDisplaySpan.textContent = user.email;
+            }
+
+            if (window.AuthSession && typeof window.AuthSession.verifyFirebaseUserToken === 'function') {
+              window.AuthSession.verifyFirebaseUserToken(user, 6000).then(async (tok) => {
+                if (tok && tok.fatal) {
+                  _activeAuthUid = null;
+                  await window.AuthSession.clearAllSessionData({ keepTabSession: false, preserveEmail: true });
+                  try { await window.signOut(window.auth); } catch (_) {}
+                  alert('⚠️ บัญชีนี้ถูกระงับ หรือสิทธิ์การเข้าใช้งานหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+                }
+              }).catch(() => {});
+            }
+
+            if (typeof startAfterApproval === 'function') {
+              startAfterApproval(user);
+            } else if (typeof initFirebaseData === 'function') {
+              initFirebaseData(user);
+            }
+          } else {
+            _activeAuthUid = null;
+            console.log('🚪 ไม่มีผู้ใช้ล็อกอิน (signed out) → แสดงหน้า login');
+            if (window.AuthSession) {
+              window.AuthSession.showLoginOverlay();
+            } else if (loginOverlay) {
+              loginOverlay.classList.remove('hidden');
+              loginOverlay.style.display = 'flex';
+            }
+            if (btnLogout) btnLogout.style.display = 'none';
+            if (userStatusBar) userStatusBar.style.display = 'none';
+
+            window.isAppAdmin = false;
+            window.isAppApproved = true;
+            if (typeof hidePendingApprovalScreen === 'function') hidePendingApprovalScreen();
+            if (typeof applyAdminUI === 'function') applyAdminUI();
+
+            if (typeof clearDataOnLogout === 'function') {
+              clearDataOnLogout();
+            }
+          }
+        });
+      } else {
+        setTimeout(setupAuthListenerWithRetry, 50);
+      }
+    }
+
+    setupAuthListenerWithRetry();
+
+    async function forceSignOutNoConfirm() {
+      _activeAuthUid = null;
+      try {
+        if (window.AuthSession) {
+          await window.AuthSession.clearAllSessionData({ keepTabSession: false, preserveEmail: true });
+        }
+      } catch (e) { console.warn('clearAllSessionData warning:', e); }
+      try {
+        if (window.auth && window.signOut) await window.signOut(window.auth);
+      } catch (e) { console.warn('signOut warning:', e); }
+      window.location.reload();
+    }
+    window.forceSignOutNoConfirm = forceSignOutNoConfirm;
+
+    async function emailLogin() {
+      const email = String(document.getElementById('loginEmail')?.value || '').trim();
+      const rawPassword = String(document.getElementById('loginPassword')?.value || '');
+      const rememberCb = document.getElementById('rememberMe');
+      const remember = rememberCb ? !!rememberCb.checked : true;
+      const errorMsg = document.getElementById('loginError');
+      const btn = document.querySelector('#login-overlay .login-btn');
+
+      if (!email || !rawPassword) {
+        if (errorMsg) errorMsg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน";
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ กำลังเข้าสู่ระบบ...";
+      }
+      if (errorMsg) errorMsg.textContent = "";
+
+      try {
+        if (window.setPersistence && window.auth) {
+          await window.setPersistence(window.auth, remember ? window.browserLocalPersistence : window.browserSessionPersistence);
+        }
+        const trimmed = rawPassword.trim();
+        let cred;
+        try {
+          cred = await window.signInWithEmailAndPassword(window.auth, email, trimmed);
+        } catch (innerErr) {
+          const retryRaw = ['auth/invalid-login-credentials', 'auth/invalid-credential', 'auth/wrong-password'].includes(innerErr.code);
+          if (retryRaw && trimmed !== rawPassword) {
+            cred = await window.signInWithEmailAndPassword(window.auth, email, rawPassword);
+          } else {
+            throw innerErr;
+          }
+        }
+        const passEl = document.getElementById('loginPassword');
+        if (passEl) passEl.value = '';
+        if (window.AuthSession) {
+          await window.AuthSession.saveSession(cred.user, '', remember);
+        }
+      } catch (error) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🚀 เข้าสู่ระบบ";
+        }
+        let errorMessage = "เกิดข้อผิดพลาดในการเข้าสู่ระบบ";
+        switch (error && error.code) {
+          case 'auth/user-not-found':
+            errorMessage = "ไม่พบผู้ใช้ กรุณาตรวจสอบอีเมล";
+            break;
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+          case 'auth/invalid-login-credentials':
+            errorMessage = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+            break;
+          case 'auth/user-disabled':
+            errorMessage = "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ";
+            break;
+          case 'auth/invalid-email':
+            errorMessage = "รูปแบบอีเมลไม่ถูกต้อง";
+            break;
+          case 'auth/too-many-requests':
+            errorMessage = "พยายามเข้าสู่ระบบมากเกินไป กรุณารอสักครู่";
+            break;
+        }
+        if (errorMsg) errorMsg.textContent = errorMessage;
+      }
+    }
+
+    async function emailLogout() {
+      if (!confirm('คุณต้องการออกจากระบบหรือไม่?')) return;
+      await forceSignOutNoConfirm();
+    }
+
+    function toggleLoginPassword() {
+      const pwdInput = document.getElementById('loginPassword');
+      if (pwdInput) pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const emailEl = document.getElementById('loginEmail');
+      const passEl = document.getElementById('loginPassword');
+      if (emailEl) {
+        emailEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (passEl) passEl.focus();
+          }
+        });
+      }
+      if (passEl) {
+        passEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            emailLogin();
+          }
+        });
+      }
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && !window.__IS_NATIVE_APK__) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./service-worker.js?v=384')
+          .then(function(registration) {
+            console.log('Service Worker ลงทะเบียนสำเร็จ');
+          });
+      });
+    }
+
+    // หมายเหตุ: toggleManagementActions() และ toggleActivitiesVisibility() ถูกกำหนดไว้ใน script.js แล้ว (เดิมมีซ้ำสองที่)
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const togglePersonBtn = document.getElementById('togglePersonControls');
+      if (togglePersonBtn) {
+        togglePersonBtn.addEventListener('click', function(event) {
+          toggleManagementActions(event, 'personActions');
+        });
+      }
+      const toggleActivityTypeBtn = document.getElementById('toggleActivityTypeControls');
+      if (toggleActivityTypeBtn) {
+        toggleActivityTypeBtn.addEventListener('click', function(event) {
+          toggleManagementActions(event, 'activityTypeActions');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
