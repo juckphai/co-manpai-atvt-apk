@@ -162,14 +162,17 @@ async function saveFileNatively(fileName, base64Data, mimeType) {
 async function shareFileNatively(fileName, base64Data, mimeType, title, text) {
   const safeName = sanitizeFileName(fileName);
   const resolvedMime = guessMimeType(safeName, mimeType);
+  const isImg = String(resolvedMime || '').startsWith('image/');
+  const shareTitle = isImg ? '' : (title || '');
+  const shareText = isImg ? '' : (text || '');
 
   if (NativeFilesPlugin && typeof NativeFilesPlugin.shareFile === 'function') {
     return await NativeFilesPlugin.shareFile({
       fileName: safeName,
       base64Data,
       mimeType: resolvedMime,
-      title: title || safeName,
-      text: text || ''
+      title: shareTitle,
+      text: shareText
     });
   }
 
@@ -180,10 +183,9 @@ async function shareFileNatively(fileName, base64Data, mimeType, title, text) {
     recursive: true
   });
   return await Share.share({
-    title: title || safeName,
-    text: text || '',
-    url: res.uri,
-    dialogTitle: title || `แชร์ ${safeName}`
+    ...(shareTitle ? { title: shareTitle, dialogTitle: shareTitle } : {}),
+    ...(shareText ? { text: shareText } : {}),
+    url: res.uri
   });
 }
 
@@ -581,13 +583,15 @@ function initAtvtNativeBridge() {
       if (!data) throw new Error('No share data');
       if (Array.isArray(data.files) && data.files.length > 0) {
         const f = data.files[0];
+        const mime = f.type || 'image/png';
+        const isImg = String(mime).startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(String(f.name || ''));
         const base64Data = await blobToBase64(f);
         return await shareFileNatively(
           f.name || `atvt_share_${Date.now()}.png`,
           base64Data,
-          f.type || 'image/png',
-          data.title || f.name || 'แชร์รูปภาพ',
-          data.text || ''
+          mime,
+          isImg ? '' : (data.title || f.name || ''),
+          isImg ? '' : (data.text || '')
         );
       }
       if (NativeFilesPlugin && typeof NativeFilesPlugin.shareFile === 'function') {

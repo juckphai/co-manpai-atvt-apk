@@ -235,8 +235,9 @@ public class NativeFilesPlugin extends Plugin {
         String mimeType = guessMimeType(fileName, call.getString("mimeType", "application/octet-stream"));
         String base64Data = call.getString("base64Data", "");
         String uriStr = call.getString("uri", "");
-        String title = call.getString("title", fileName);
+        String title = call.getString("title", "");
         String text = call.getString("text", "");
+        boolean isImage = mimeType != null && mimeType.startsWith("image/");
 
         try {
             Uri shareUri = resolveShareOrViewUri(uriStr, base64Data, fileName);
@@ -249,11 +250,11 @@ public class NativeFilesPlugin extends Plugin {
             } else {
                 sendIntent.setType("text/plain");
             }
-            if (title != null && !title.isEmpty()) {
+            if (!isImage && title != null && !title.isEmpty()) {
                 sendIntent.putExtra(Intent.EXTRA_SUBJECT, title);
             }
             String bodyText = (text != null && !text.isEmpty()) ? text : call.getString("url", "");
-            if (bodyText != null && !bodyText.isEmpty()) {
+            if (!isImage && bodyText != null && !bodyText.isEmpty()) {
                 sendIntent.putExtra(Intent.EXTRA_TEXT, bodyText);
             }
 
